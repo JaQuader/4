@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>Калькулятор</title>
+<style>
+  body {
+    font-family: Arial, sans-serif;
+    text-align: center;
+    margin-top: 80px;
+    background: #f5f5f5;
+  }
+  h1 { color: #333; }
+  input {
+    padding: 10px;
+    font-size: 16px;
+    margin: 5px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    width: 150px;
+  }
+  button {
+    padding: 10px 18px;
+    margin: 5px;
+    font-size: 16px;
+    border: none;
+    border-radius: 5px;
+    background: #4a76a8;
+    color: white;
+    cursor: pointer;
+  }
+  button:hover { background: #3a5a8a; }
+  #result {
+    margin-top: 25px;
+    font-size: 24px;
+    min-height: 30px;
+    color: #222;
+  }
+  #result.error { color: #c0392b; }
+</style>
+</head>
+<body>
+  <h1>Калькулятор</h1>
+
+  <input id="numA" type="text" placeholder="Первое число">
+  <input id="numB" type="text" placeholder="Второе число">
+  <br>
+  <button data-op="sum">Сумма</button>
+  <button data-op="diff">Разность</button>
+  <button data-op="mult">Произведение</button>
+  <button data-op="div">Деление</button>
+
+  <div id="result"></div>
+
+<script>
+  const inputA = document.getElementById('numA');
+  const inputB = document.getElementById('numB');
+  const resultEl = document.getElementById('result');
+
+  function parseNumber(str) {
+    const normalized = String(str).replace(',', '.').trim();
+    if (normalized === '') return NaN;
+    return Number(normalized);
+  }
+
+  function sum(a, b) { return a + b; }
+  function diff(a, b) { return a - b; }
+  function mult(a, b) { return a * b; }
+  function divide(a, b) { return b === 0 ? null : a / b; }
+
+  function showError(msg) {
+    resultEl.textContent = msg;
+    resultEl.classList.add('error');
+  }
+
+  function showResult(value) {
+    resultEl.textContent = 'Результат: ' + value;
+    resultEl.classList.remove('error');
+  }
+
+  function calculate(op) {
+    const a = parseNumber(inputA.value);
+    const b = parseNumber(inputB.value);
+
+    if (isNaN(a) || isNaN(b)) {
+      showError('Ошибка: введите числовые значения');
+      return;
+    }
+
+    let res;
+    switch (op) {
+      case 'sum':  res = sum(a, b); break;
+      case 'diff': res = diff(a, b); break;
+      case 'mult': res = mult(a, b); break;
+      case 'div':
+        res = divide(a, b);
+        if (res === null) {
+          showError('Ошибка: деление на ноль');
+          return;
+        }
+        break;
+      default:
+        showError('Неизвестная операция');
+        return;
+    }
+
+    showResult(res);
+  }
+
+  document.querySelectorAll('button[data-op]').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      calculate(btn.dataset.op);
+    });
+  });
+</script>
+</body>
+</html>
